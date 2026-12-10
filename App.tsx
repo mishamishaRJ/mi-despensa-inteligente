@@ -257,10 +257,20 @@ export default function App(){
       setDirty(false);
     }catch{ setMessage("El plan se aplicó en pantalla, pero no se pudo guardar."); }
   }
-  async function saveAll(){
+    async function saveAll(){
     setSaving(true); setMessage("");
     try{
-      for(const it of items){ if(it.id) await api("records.replace",{collection:"pantry_items",id:it.id,value:it}); }
+      const nextItems: Item[] = [];
+      for(const it of items){
+        if(it.id){
+          await api("records.replace",{collection:"pantry_items",id:it.id,value:it});
+          nextItems.push(it);
+        } else {
+          const rec = await api("records.create",{collection:"pantry_items",value:it,idempotency_key:`item-${it.nombre}-${Date.now()}-${Math.random().toString(36).slice(2)}`});
+          nextItems.push({...it, id: rec.id});
+        }
+      }
+      setItems(nextItems);
       await saveSettings(settings); await savePlan(planDays);
       setDirty(false); setMessage("Cambios guardados. Puedes cerrar la página con tranquilidad.");
     }catch(e:any){ setMessage(e.message||"No se pudo guardar todo."); }
@@ -277,7 +287,14 @@ export default function App(){
   }
   async function updateItem(next:Item){
     setItems(p=>p.map(x=>x.nombre===next.nombre?next:x));
-    if(next.id) { try{ await api("records.replace",{collection:"pantry_items",id:next.id,value:next}); }catch{ setMessage("Cambio aplicado en pantalla, pero no se guardó."); } }
+    try{
+      if(next.id){
+        await api("records.replace",{collection:"pantry_items",id:next.id,value:next});
+      } else {
+        const rec = await api("records.create",{collection:"pantry_items",value:next,idempotency_key:`item-${next.nombre}-${Date.now()}-${Math.random().toString(36).slice(2)}`});
+        setItems(p=>p.map(x=>x.nombre===next.nombre?{...next,id:rec.id}:x));
+      }
+    }catch{ setMessage("Cambio aplicado en pantalla, pero no se guardó."); }
   }
   async function deleteItem(item:Item){
     if(item.id){ try{ await api("records.delete",{collection:"pantry_items",id:item.id}); }catch{ setMessage("No se pudo eliminar."); return; } }
