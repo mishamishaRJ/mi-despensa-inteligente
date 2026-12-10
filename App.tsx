@@ -261,9 +261,17 @@ export default function App(){
     setSaving(true); setMessage("");
     try{
       const nextItems: Item[] = [];
+      const nextItems: Item[] = [];
       for(const it of items){
         if(it.id){
           await api("records.replace",{collection:"pantry_items",id:it.id,value:it});
+          nextItems.push(it);
+        } else {
+          const rec = await api("records.create",{collection:"pantry_items",value:it,idempotency_key:`item-${it.nombre}-${Date.now()}-${Math.random().toString(36).slice(2)}`});
+          nextItems.push({...it, id: rec.id});
+        }
+      }
+      setItems(nextItems);
           nextItems.push(it);
         } else {
           const rec = await api("records.create",{collection:"pantry_items",value:it,idempotency_key:`item-${it.nombre}-${Date.now()}-${Math.random().toString(36).slice(2)}`});
