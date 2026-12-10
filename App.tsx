@@ -94,18 +94,16 @@ async function api(action: string, args: any) {
     return { records: (data || []).map((r: any) => ({ id: r.id, value: r.value })) };
   }
 
-  // CREAR
-  if (op === "create") {
+    // CREAR
+  if (op == "create") {
     // Usamos la llave que tu app ya genera para no duplicar
     const id = args.idempotency_key || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const { data, error } = await supabase
       .from(table)
-      .insert({ id: id, value: args.value })
+      .upsert({ id: id, value: args.value })
       .select("id")
       .single();
     if (error) {
-      // Si ya existe, lo devolvemos como si se hubiera creado
-      if (error.code === "23505") return { id: id };
       throw new Error(error.message);
     }
     return { id: data.id };
