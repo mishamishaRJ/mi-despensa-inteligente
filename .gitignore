@@ -1,0 +1,4 @@
+.clippy
+node_modules
+dist
+.env.local

@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --cream:#fff8ec;
+  --paper:#fffdf7;
+  --ink:#2c241b;
+  --muted:#77695a;
+  --green:#2f6b4f;
+  --green-soft:#dceadd;
+  --terra:#c96f4a;
+  --terra-soft:#f8e2d3;
+  --gold:#e2a63d;
+  --line:#e8dcc8;
+}
+*{box-sizing:border-box}
+.font-display{font-family:Georgia,"Times New Roman",serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(60,35,15,.06)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .7rem;font-size:.82rem}
+.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.field{width:100%;border:1px solid var(--line);background:white;border-radius:12px;padding:.72rem .8rem;color:var(--ink);outline:none}
+.field:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(47,107,79,.12)}
+.small{font-size:.82rem;color:var(--muted)}
+.progress{height:10px;background:#eee2cf;border-radius:99px;overflow:hidden}
+.progress>div{height:100%;border-radius:99px;transition:width .4s}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
